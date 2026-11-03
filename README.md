@@ -15,6 +15,8 @@ The Windows 95/98 screensaver suite, rebuilt as a generator for Resolume
 Arena/Avenue, for every show that's ever wanted to look like an unattended
 office PC in 1998.
 
+The [project page](https://stoatworks-labs.com/software/idler/) has the downloads, the [user guide](https://stoatworks-labs.com/software/idler/guide/), the video and the [browser demo](https://idler-demo.stoatworks-labs.com/).
+
 Eleven savers in one plugin, the flat ones that shipped with Windows and the
 OpenGL ones that came with Plus! and became stock in 98:
 
