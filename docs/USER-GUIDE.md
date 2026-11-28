@@ -70,6 +70,30 @@ That's down to how the plugin is shaped (see the next section). The remaining pr
 are looks that were never on anybody's monitor: a wireframe maze over transparency, a hyperspace
 starfield, pipes as a tinted overlay.
 
+### In Resolume's own preset menu
+
+From v1.0.12 the presets are also in **Resolume's own preset menu**, the dropdown at the top of the
+panel, on both plugins. There's nothing to install: the first time Arena or Avenue loads Idler, it
+writes them into `Documents/Resolume Arena/Presets/Sources/SW Idler/` and
+`Presets/Video Effects/SW Idler Mask/`, before Resolume reads those folders.
+
+| Preset | What it is |
+|---|---|
+| Mystify … 3D Text | The eleven savers as they ran, the same as the Preset control's |
+| Maze Wireframe, Warp Speed, Mystify Overdrive, Pipes Overlay | The Preset control's four other looks |
+| FlowerBox Wireframe | The FlowerBox as a wireframe, cycling colour |
+| Beziers Neon | Beziers in a magenta spread, thicker and longer |
+| Objects Wireframe | The flying objects as amber wireframes |
+| Curves Cycle | Curves and Colors on a cycling palette |
+
+The fifteen from the Preset control also set the Preset control, so the two always agree. None of
+them touches Sync, Phase, Seed, Mask Mode, Mix or the audio routing, because those belong to your
+composition, and on Idler Mask they leave the background and Arena's own Opacity alone too.
+
+They're ordinary Resolume presets. Idler only replaces one it wrote and you haven't changed: edit
+one and yours stays, and delete one and it stays gone. Delete the whole folder to get them all back.
+Set `STOATWORKS_ARENA_PRESETS=off` in the environment to stop it writing anything.
+
 ---
 
 ## Seven sliders, eleven savers
@@ -133,6 +157,11 @@ just sitting on top of it.
 A wireframe maze used as a mask over a camera feed is a different thing from a wireframe maze over
 black, and it costs no extra layer.
 
+**On Idler Mask the saver's opacity is called Saver Opacity.** Arena puts an Opacity of its own on
+every effect, which fades the whole effect against the clip it was given, and a plugin control
+with the same name can't be reached past it. So Saver Opacity fades the saver over the clip, and
+Arena's Opacity fades everything Idler Mask does. On the Idler source it's still called Opacity.
+
 ---
 
 ## If it looks wrong
@@ -153,6 +182,11 @@ clock started at zero, and Resolume's doesn't: it hands over a clock reading day
 two growing savers past their replay limit on the first frame. The maze looked like a walk stuck in
 one corridor turning on the spot. If you see it, you're on an older build; the plugin's log
 (`~/Library/Logs/idler/`) says `replay capped` when it happens.
+
+**The background or the saver looks too dark and too thin where it's partly transparent.** Fixed in
+v1.0.12, on the Idler source. Arena reads a source's pixels as straight colour and Idler handed it
+premultiplied ones, so the alpha was applied twice: a white background at 50% Background Alpha came
+out a quarter grey over black, not half. Idler Mask wasn't affected.
 
 **In Resolve's Fusion page, every render fails.** Fixed in v1.0.11. The Fusion page reports the
 frame rate on the effect but not on its clips, and the OpenFX build before it read a clip's rate,

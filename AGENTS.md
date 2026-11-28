@@ -231,6 +231,58 @@ on a moving sequence, on a still and under `--quirks fusion`.
 
 ---
 
+**Arena reads a source's output as straight alpha and an effect's as
+premultiplied.** The composite pass blends the saver over its background
+premultiplied, which is right for the Mask and was wrong for the source:
+Background Alpha 50% over black read 64 in Arena 7.29, not 128, because Arena
+multiplied by the alpha a second time. On the source (`!overInput`) the
+composite shader now divides the alpha out (`StraightOutput`, clamped, with
+alpha 0 left alone) and blending is off for that one draw so the pixels reach
+the host as written. The browser demo never sets `StraightOutput`, because a
+WebGL canvas composites premultiplied, and the OFX build has its own compositor
+and doesn't link `idler_core`. `idtest --alpha` checks it on the source's real
+draw path; `--alpha-negative` turns the division off and must fail. Measured in
+Arena with an opaque black layer underneath, because Arena's
+`/composition/monitors/1/snapshot.jpg` ignores the composition's alpha.
+
+**Arena puts an Opacity of its own on every effect, and hides the plugin's.**
+Every FFGL effect is wrapped in Arena's dry/wet, named Opacity; a plugin
+control with the same name doesn't appear in the effect's REST parameters, and
+Resolume's presets and saved compositions can't hold it. So on the Mask the
+saver's opacity is **Saver Opacity** (`SetParamInfof( PT_OPACITY, overInput ?
+... )`). The source keeps **Opacity**: a source has no dry/wet, nothing collides,
+and renaming it would reset that control in every saved composition. Don't
+"tidy" the two names into one. The parameter id is the same on both, so the
+preset table and `Controls.cpp` don't care.
+
+---
+
+## Arena presets
+
+Resolume's own preset menu is filled from `presets/arena.json`, which
+`tools/arena_presets_table.py` writes from `source/Presets.h`, so the menu and
+the Preset control can't disagree: each factory row becomes an Arena preset
+that also sets Preset to the row's name. `presets/arena-extra.json` adds the
+Arena-only looks; `"both"` goes on both plugins, and `"base"` starts an extra
+from a factory row, so it only lists what it changes. `arena_presets.py build`
+(stoatworks-backend `resolume-presets/`) turns the JSON into the XML under
+`presets/arena/`, and CMake compiles that in (`arena_presets_embed`).
+
+- **`installBundled` runs in the constructor, not `InitGL`.** Resolume reads the
+  preset folders while it scans plugins, before any GL context exists, so
+  writing them from `InitGL` puts them there one launch late.
+- **`keep` is per kind.** Both plugins leave Sync, Phase, Seed, Mask Mode, Mix and
+  the audio routing alone. The Mask also keeps the four background controls,
+  because over a clip they're the operator's choice, and Arena's Opacity, which
+  is the effect's dry/wet. `order_for` maps the table's Opacity to Saver
+  Opacity for the Mask.
+- **Text isn't in `keep` or in a preset.** It's a text parameter, and the schema
+  harvest only reads the controls Arena gives a range or options for.
+- `tools/verify.sh` runs `arena_presets_table.py --check` and the XML build's
+  `--check`, so a changed factory row without a rebuilt menu fails locally.
+- Arena 7.29 keeps a preset's values after a REST set: no "is the host restating
+  itself" guard was needed.
+
 ## The OpenFX build
 
 `source/ofx/` is a second **renderer**, not a second plugin. `Savers.cpp`,
@@ -292,6 +344,10 @@ The three that matter check different things:
   quantises the eye to a cell and requires a window of a hundred ticks to touch
   at least twelve distinct ones. It exists because of a bug every other check
   here passed — see below.
+- **`--alpha`** renders the source's real composite at Background Alpha 50%
+  and 25% and requires straight colour out: white stays white with alpha 127
+  to 128, red stays red at 63 to 64, and an opaque frame is byte-identical to
+  before. `--alpha-negative` keeps the old premultiplied output and must fail.
 - **`sweep.py`** is the only thing that catches a dead control.
 
 **A contact sheet cannot catch a motion bug, and one got out because of it.**
@@ -318,8 +374,11 @@ of the motion, so twelve trail steps landed on top of each other. **All three
 passed every assertion above.** Regenerate it after any change to a saver, and
 look at it.
 
-**Host verification is Allan's, not an agent's.** Driving the Resolume GUI from
-a session is unreliable, so nothing here should attempt it.
+**Host verification is Allan's, not an agent's**, as far as the GUI goes:
+driving Resolume's window from a session is unreliable, so nothing here should
+attempt it. Arena's REST API is a different matter. v1.0.12 was checked through
+it in Arena 7.29 on 2026-11-28: all 38 presets listed and recalled exactly on
+both plugins, and the source's alpha measured over an opaque layer.
 
 **Both plugins have been loaded into Resolume and run, and all eleven savers
 render there** (Allan, 2026-08-04, ahead of v0.1.0). That is the first time a
@@ -357,6 +416,12 @@ the harness supplies its own clock and has no inspector.
 - **No multisampling on the target.** The 2D savers antialias in the geometry;
   the 3D ones are hard-edged solids that read correctly aliased, as they did on
   the machine.
+- **The long-session limits are known and left alone.** `Settings::time` is a
+  float: it resolves 4 ms at twelve hours and 15.6 ms, a whole frame at 60fps,
+  from about 36 hours (2^17 s), so motion gets uneven long before that. The growing savers' replay cap (400,000 ticks, 69
+  hours) stops Pipes and Maze where they are. Both are measured from Idler's
+  own origin, not the host's, so a show would have to run that long. Fixing the
+  first means carrying time as a double or a wrapped pair through every saver.
 - **No culling.** Several savers are single-sided surfaces seen from both sides,
   and the fragment shader already flips the normal on a back face.
 

@@ -125,6 +125,42 @@ Colour Mode is worth knowing about: **Classic** is each saver's own palette as i
 was, and **Tint**, **Spread** and **Cycle** put the whole suite under one colour scheme,
 which is what makes any of it usable behind a band.
 
+On **Idler Mask** the saver's own opacity is called **Saver Opacity**. Arena puts
+an Opacity of its own on every effect, and a plugin control with the same name
+can't be reached past it. The source keeps the name Opacity.
+
+## Presets in Resolume's menu
+
+From v1.0.12 the presets are also in **Resolume's own preset menu**, the
+dropdown at the top of the panel, on both plugins: the fifteen from the Preset
+control, which also set the Preset control so the two agree, and four the
+Preset control doesn't have, each built on one saver's own preset:
+
+- **FlowerBox Wireframe**: the FlowerBox as a wireframe, cycling colour.
+- **Beziers Neon**: Beziers in a magenta spread, thicker and longer.
+- **Objects Wireframe**: the flying objects as amber wireframes.
+- **Curves Cycle**: Curves and Colors on a cycling palette.
+
+There's nothing to install. The first time Arena or Avenue loads Idler, it
+writes them into `Documents/Resolume Arena/Presets/Sources/SW Idler/` and
+`Presets/Video Effects/SW Idler Mask/` before Resolume reads those folders, so
+they're there on the first launch. They leave Sync, Phase, Seed, Mask Mode, Mix
+and the audio routing alone, because those belong to your composition, and on
+Idler Mask the background and Arena's Opacity as well. Idler only replaces a
+preset it wrote and you haven't changed: edit one and yours stays, and delete
+one and it stays gone. Delete the whole folder to get them all back. Set
+`STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
+
+## Transparency
+
+Up to v1.0.11 anything partly transparent from the **Idler** source came out
+too dark and too thin in Arena: a background at 50% Background Alpha over black
+read a quarter, not a half. Arena reads a source's pixels as straight colour,
+and Idler handed it premultiplied ones, so the alpha was applied twice. From
+v1.0.12 the source hands over straight colour, measured in Arena 7.29 (a 50%
+white background reads 50%, a 25% red one 25%). Idler Mask was right all
+along, because Arena reads an effect's pixels premultiplied.
+
 ## Building
 
 ```bash
@@ -169,12 +205,17 @@ Checked offline by `tools/verify.sh`, which runs:
 - **sweep**: 64 control/context pairs, none dead
 
 Both plugins have been **loaded into Resolume and run**, and all eleven savers
-render there.
+render there. v1.0.12 was checked in Arena 7.29 on macOS through its REST API:
+all 38 presets are listed and recall exactly, and the source's transparency was
+measured over an opaque layer (see [Transparency](#transparency)).
+`tools/verify.sh` also runs `idtest --alpha`, which checks the same thing
+offline.
 
 **The Windows build is loaded into a real Arena 7.27.1 at every release**, not
 only compiled: both plugins register with the right name, uid and category,
-and all 39 controls the host reports match the ones declared: name, order,
-type, range and default. That check runs on software rendering, so it says
+and every control the host reports matches the ones declared, 39 on the
+source and 40 on the Mask (Arena's own Opacity and Saver Opacity): name,
+order, type, range and default. That check runs on software rendering, so it says
 nothing about a vendor driver, and on a machine with no sound device.
 
 What that **doesn't** cover, and you should assume is untested:

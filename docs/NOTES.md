@@ -274,3 +274,25 @@ both the arithmetic and that the maze still walks. It fails on the old code with
 
 Related: **3D Maze is an endless maze** (above) — a real bug, found and fixed on
 the way to this one, and not the one that was reported.
+
+## 2026-11-28: v1.0.12, straight alpha, Saver Opacity, Arena presets
+
+*Learned 2026-11-28, in the fleet pass that put every plugin's presets in Resolume's own menu*
+
+- **The source's partial transparency was squared.** Arena 7.29 reads a
+  source's output as straight alpha, an effect's input and output as
+  premultiplied. Idler's composite wrote premultiplied for both, so on the
+  source a 50% white background read 64 over black, a 25% red one 16. Now 128
+  and 64. Measured over an opaque black layer: Arena's monitor snapshot ignores
+  the composition's alpha, so a source alone on a layer reads the same whatever
+  it does with alpha. `idtest --alpha` is the offline check.
+- **Arena hides an effect's own "Opacity".** It wraps every FFGL effect in a
+  dry/wet called Opacity, and the plugin's control of the same name was missing
+  from the Mask's REST parameters, so presets couldn't hold it. Renamed to
+  **Saver Opacity** on the Mask only. Same collision fleet-wide: Scopes renamed
+  its to Scope Opacity in v1.0.7.
+- **Presets:** 15 factory + 4 extras on each plugin, 38 files, written from the
+  constructor. All listed and recalled exactly in Arena 7.29.
+- **Left alone, and noted in AGENTS:** `Settings::time` is a float (4 ms
+  resolution at 12 h of Idler's own clock), and the growing savers' replay cap
+  is 69 hours. Neither is near a show's length.
