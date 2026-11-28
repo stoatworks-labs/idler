@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="FlowerBox Wireframe" uniqueId="ID02" className="SW Idler Mask">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <RenderPass name="SW Idler Mask" type="DryWetEffect" uniqueTypeId="ID02" uniqueId="8146950963549" baseType="DryWetEffect">
+    <Params name="Params">
+    </Params>
+    <RenderPass name="SW Idler Mask" type="FFGLEffect" uniqueTypeId="ID02" uniqueId="7493358067501" baseType="Effect" dwType="Effect">
+      <Params name="Params">
+        <ParamChoice name="Saver" T="FLOAT" default="0" value="9" storeChoices="0"/>
+        <ParamChoice name="Preset" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Density" T="DOUBLE" default="0.3499999940395355" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Complexity" T="DOUBLE" default="0.20000000298023224" value="0.55">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Size" T="DOUBLE" default="0.5" value="0.55">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Length" T="DOUBLE" default="0.44999998807907104" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Line Width" T="DOUBLE" default="0.25" value="0.4">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Variation" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Shading" T="FLOAT" default="0" value="2" storeChoices="0"/>
+        <ParamRange name="Speed" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Field of View" T="DOUBLE" default="0.4000000059604645" value="0.4">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Camera Distance" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Camera Tilt" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Fog" T="DOUBLE" default="0" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Colour Mode" T="FLOAT" default="0" value="3" storeChoices="0"/>
+        <ParamRange name="Colour" T="DOUBLE" default="1" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Colour_Green" T="DOUBLE" default="1" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Colour_Blue" T="DOUBLE" default="1" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Hue Spread" T="DOUBLE" default="0.30000001192092896" value="0.7">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Hue Cycle" T="DOUBLE" default="0.5" value="0.6">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Saver Opacity" T="DOUBLE" default="1" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="ID02"/>
+    </RenderPass>
+  </RenderPass>
+</Preset>

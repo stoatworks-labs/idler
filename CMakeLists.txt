@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 
 project(Idler
-    VERSION 1.0.11
+    VERSION 1.0.12
     LANGUAGES CXX
 )
 
@@ -125,6 +125,8 @@ add_library(idler_core OBJECT
     source/Target.cpp
     source/Idler.h
     source/Idler.cpp
+    source/ArenaPresets.h
+    source/ArenaPresets.cpp
 
     ${IDLER_SAVER_SOURCES}
 )
@@ -133,6 +135,14 @@ target_include_directories(idler_core PUBLIC source)
 target_link_libraries(idler_core PUBLIC ffgl::sdk)
 target_compile_definitions(idler_core PUBLIC IDLER_VERSION="${PROJECT_VERSION}")
 set_target_properties(idler_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Resolume's own preset menu: the XML in presets/arena is compiled in and written
+# into Resolume's Presets folder the first time Arena or Avenue loads either
+# plugin. Both share this core, so either bundle installs both sets, under one
+# ledger keyed by ID01. See source/ArenaPresets.h. In anything else -- idtest,
+# the OFX build, which does not use this core -- it writes nothing.
+include(cmake/ArenaPresets.cmake)
+arena_presets_embed(idler_core "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" ID01)
 
 # On Windows/Linux the SDK headers we include pull in <GL/glew.h>. The SDK links
 # GLEW privately, so consumers need it too -- for the include path, and for the

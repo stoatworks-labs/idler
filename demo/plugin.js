@@ -226,6 +226,10 @@ uniform sampler2D InputTexture;
 // power-of-two or pooled texture and says how much of it was really drawn.
 // Sampling the whole thing pulls in undrawn padding down two edges.
 uniform vec2 MaxUV;
+#else
+// 1 in the plugin: Arena reads a SOURCE's output as straight alpha. Left at 0
+// by the browser demo, whose WebGL canvas composites premultiplied.
+uniform int StraightOutput;
 #endif
 
 void main()
@@ -266,7 +270,18 @@ void main()
 #else
 	// The source has nothing to composite against, so Mix is a straight fade
 	// to transparent.
-	FragColour = scene * MixAmount;
+	//
+	// Everything up to here is premultiplied, which is right for the effect:
+	// Arena hands an effect premultiplied input and reads its output the same
+	// way. A source is read as STRAIGHT alpha, so a premultiplied picture is
+	// dimmed by its own alpha a second time wherever it is partly transparent:
+	// a white background at 50% came out at 64, not 128 (measured in Arena
+	// 7.29 with Orrery, 2026-11-28, which had the same bug). So the source
+	// divides the alpha back out on the way to the host.
+	vec4 faded = scene * MixAmount;
+	FragColour = ( StraightOutput != 0 && faded.a > 0.0 )
+	           ? vec4( min( faded.rgb / faded.a, vec3( 1.0 ) ), faded.a )
+	           : faded;
 #endif
 }
 `;

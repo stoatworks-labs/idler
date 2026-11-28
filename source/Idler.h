@@ -137,6 +137,10 @@ private:
 
 	const bool overInput;
 
+	/// The source divides its alpha out for the host (see the composite
+	/// shader). Ignored by the effect, which Arena reads premultiplied.
+	bool straightOutput = true;
+
 	ffglex::FFGLShader sceneShader;
 	ffglex::FFGLShader compositeShader;
 
@@ -213,6 +217,11 @@ public:
 	/// reading the time either side of one says so directly, where a
 	/// rendered-frame comparison would only say the two frames match.
 	float CurrentTimeForTest() const;
+
+	/// Leave the source's output premultiplied, as every version up to 1.0.11
+	/// wrote it. Only `idtest --alpha-negative` calls this: it proves the
+	/// --alpha check can see the bug it guards against.
+	void SetStraightOutputForTest( bool straight ) { straightOutput = straight; }
 
 private:
 

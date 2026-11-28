@@ -1,5 +1,7 @@
 #include "Idler.h"
 
+#include "ArenaPresets.h"
+
 #include <string>
 #include <chrono>
 #include <algorithm>
@@ -176,7 +178,14 @@ IdlerPlugin::IdlerPlugin( bool overInput ) :
 	SetParamInfof( PT_COLOUR_B, "Colour_Blue", FF_TYPE_BLUE );
 	SetParamInfof( PT_HUE_SPREAD, "Hue Spread", FF_TYPE_STANDARD );
 	SetParamInfof( PT_HUE_CYCLE, "Hue Cycle", FF_TYPE_STANDARD );
-	SetParamInfof( PT_OPACITY, "Opacity", FF_TYPE_STANDARD );
+	// "Saver Opacity" on the effect, "Opacity" on the source. Arena puts an
+	// Opacity of its own at the top of every EFFECT (the dry/wet mix with the
+	// clip), and its REST API, its presets and its saved compositions all name
+	// parameters, so a plugin control called Opacity on an effect is the one
+	// thing none of them can reach: in Arena 7.29 the Mask's own Opacity was
+	// simply missing from the effect's parameters. A source has no such
+	// control above it, so the source keeps the name its compositions saved.
+	SetParamInfof( PT_OPACITY, overInput ? "Saver Opacity" : "Opacity", FF_TYPE_STANDARD );
 
 	SetParamInfof( PT_BACK_R, "Background", FF_TYPE_RED );
 	SetParamInfof( PT_BACK_G, "Background_Green", FF_TYPE_GREEN );
@@ -236,6 +245,14 @@ IdlerPlugin::IdlerPlugin( bool overInput ) :
 		SetParamGroup( id, "Audio" );
 	for( unsigned int id = PT_ABOUT; id < PT_COUNT; ++id )
 		SetParamGroup( id, "About" );
+
+	// Resolume's own preset menu, written from the constructor because Arena
+	// builds an instance to list the plugin before it reads its Presets folder,
+	// and InitGL comes only once the plugin is on a layer: too late for the
+	// presets to be there on the first launch. diag::init is idempotent, and
+	// InitGL calling it again is harmless.
+	diag::init();
+	stoatworks::arena_presets::installBundled( &diag::info );
 }
 
 //---------------------------------------------------------------------------
@@ -947,7 +964,14 @@ void IdlerPlugin::Render( int width, int height, GLuint inputTexture, float maxU
 	glViewport( 0, 0, width, height );
 
 	glDisable( GL_DEPTH_TEST );
-	glEnable( GL_BLEND );
+	// Straight alpha can't be blended with ONE, ONE_MINUS_SRC_ALPHA: over
+	// anything but a cleared target it would add the colour undimmed. The
+	// source writes its pixels as they are instead.
+	const bool straight = !overInput && straightOutput;
+	if( straight )
+		glDisable( GL_BLEND );
+	else
+		glEnable( GL_BLEND );
 	glBlendEquation( GL_FUNC_ADD );
 	glBlendFunc( GL_ONE, GL_ONE_MINUS_SRC_ALPHA );
 
@@ -967,10 +991,13 @@ void IdlerPlugin::Render( int width, int height, GLuint inputTexture, float maxU
 
 	compositeShader.Set( "MaskMode", Option( params[ PT_MASK_MODE ], static_cast< int >( MaskMode::Count ) ) );
 	compositeShader.Set( "MixAmount", Clamp01( params[ PT_MIX ] ) );
+	if( !overInput )
+		compositeShader.Set( "StraightOutput", straightOutput ? 1 : 0 );
 
 	glBindVertexArray( emptyVAO );
 	glDrawArrays( GL_TRIANGLES, 0, 3 );
 	glBindVertexArray( 0 );
+	glEnable( GL_BLEND );// as every version before this one left it
 
 	// Put the state back by hand. Every ffglex::Scoped* binding CLEARS to zero
 	// on scope exit rather than restoring, so using them here would hand the

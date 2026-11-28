@@ -1,0 +1,582 @@
+{
+  "SW Idler": {
+    "uid": "ID01",
+    "kind": "source",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Saver",
+        "type": "choice",
+        "options": [
+          "Mystify",
+          "Beziers",
+          "Curves and Colors",
+          "Flying Windows",
+          "Flying Through Space",
+          "Scrolling Marquee",
+          "3D Maze",
+          "3D Pipes",
+          "3D Flying Objects",
+          "3D FlowerBox",
+          "3D Text"
+        ],
+        "default": "Mystify",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Preset",
+        "type": "choice",
+        "options": [
+          "Custom",
+          "Mystify",
+          "Beziers",
+          "Curves and Colors",
+          "Flying Windows",
+          "Flying Through Space",
+          "Scrolling Marquee",
+          "3D Maze",
+          "3D Pipes",
+          "3D Flying Objects",
+          "3D FlowerBox",
+          "3D Text",
+          "Maze Wireframe",
+          "Warp Speed",
+          "Mystify Overdrive",
+          "Pipes Overlay"
+        ],
+        "default": "Custom",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0,
+          11.0,
+          12.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Density",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Complexity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.20000000298023224
+      },
+      {
+        "name": "Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Length",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Line Width",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Variation",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Shading",
+        "type": "choice",
+        "options": [
+          "Flat",
+          "Lit",
+          "Wireframe"
+        ],
+        "default": "Flat",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Sync",
+        "type": "kept"
+      },
+      {
+        "name": "Speed",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Phase",
+        "type": "kept"
+      },
+      {
+        "name": "Seed",
+        "type": "kept"
+      },
+      {
+        "name": "Field of View",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.4000000059604645
+      },
+      {
+        "name": "Camera Distance",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Camera Tilt",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Fog",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Colour Mode",
+        "type": "choice",
+        "options": [
+          "Classic",
+          "Tint",
+          "Spread",
+          "Cycle"
+        ],
+        "default": "Classic",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Colour",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Colour_Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Colour_Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Hue Spread",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "Hue Cycle",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Background",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Background_Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Background_Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Background Alpha",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Mask Mode",
+        "type": "kept"
+      },
+      {
+        "name": "Mix",
+        "type": "kept"
+      },
+      {
+        "name": "Audio",
+        "type": "kept"
+      },
+      {
+        "name": "Audio Size",
+        "type": "kept"
+      },
+      {
+        "name": "Audio Speed",
+        "type": "kept"
+      }
+    ]
+  },
+  "SW Idler Mask": {
+    "uid": "ID02",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "kept"
+      },
+      {
+        "name": "Saver",
+        "type": "choice",
+        "options": [
+          "Mystify",
+          "Beziers",
+          "Curves and Colors",
+          "Flying Windows",
+          "Flying Through Space",
+          "Scrolling Marquee",
+          "3D Maze",
+          "3D Pipes",
+          "3D Flying Objects",
+          "3D FlowerBox",
+          "3D Text"
+        ],
+        "default": "Mystify",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Preset",
+        "type": "choice",
+        "options": [
+          "Custom",
+          "Mystify",
+          "Beziers",
+          "Curves and Colors",
+          "Flying Windows",
+          "Flying Through Space",
+          "Scrolling Marquee",
+          "3D Maze",
+          "3D Pipes",
+          "3D Flying Objects",
+          "3D FlowerBox",
+          "3D Text",
+          "Maze Wireframe",
+          "Warp Speed",
+          "Mystify Overdrive",
+          "Pipes Overlay"
+        ],
+        "default": "Custom",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0,
+          11.0,
+          12.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Density",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Complexity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.20000000298023224
+      },
+      {
+        "name": "Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Length",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Line Width",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Variation",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Shading",
+        "type": "choice",
+        "options": [
+          "Flat",
+          "Lit",
+          "Wireframe"
+        ],
+        "default": "Flat",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Sync",
+        "type": "kept"
+      },
+      {
+        "name": "Speed",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Phase",
+        "type": "kept"
+      },
+      {
+        "name": "Seed",
+        "type": "kept"
+      },
+      {
+        "name": "Field of View",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.4000000059604645
+      },
+      {
+        "name": "Camera Distance",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Camera Tilt",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Fog",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Colour Mode",
+        "type": "choice",
+        "options": [
+          "Classic",
+          "Tint",
+          "Spread",
+          "Cycle"
+        ],
+        "default": "Classic",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Colour",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Colour_Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Colour_Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Hue Spread",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "Hue Cycle",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Saver Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Background",
+        "type": "kept"
+      },
+      {
+        "name": "Background_Green",
+        "type": "kept"
+      },
+      {
+        "name": "Background_Blue",
+        "type": "kept"
+      },
+      {
+        "name": "Background Alpha",
+        "type": "kept"
+      },
+      {
+        "name": "Mask Mode",
+        "type": "kept"
+      },
+      {
+        "name": "Mix",
+        "type": "kept"
+      },
+      {
+        "name": "Audio",
+        "type": "kept"
+      },
+      {
+        "name": "Audio Size",
+        "type": "kept"
+      },
+      {
+        "name": "Audio Speed",
+        "type": "kept"
+      }
+    ]
+  }
+}

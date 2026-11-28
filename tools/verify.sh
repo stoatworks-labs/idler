@@ -267,6 +267,31 @@ step "clock -- the host's epoch does not stop the picture"
 if "$BUILD/idtest" --clock --size 160x90; then ok "clock"; else bad "clock"; fi
 
 #-----------------------------------------------------------------------------
+step "alpha -- the source writes straight alpha, as Resolume reads it"
+#-----------------------------------------------------------------------------
+# Arena reads a source's output as straight alpha and an effect's as
+# premultiplied. Up to 1.0.11 the source wrote premultiplied, so Background
+# Alpha at 50% came out at a quarter. The negative run leaves the output
+# premultiplied and must fail, or the check cannot see the bug.
+if "$BUILD/idtest" --alpha --size 160x90; then ok "alpha"; else bad "alpha"; fi
+if "$BUILD/idtest" --alpha-negative --size 160x90; then ok "alpha sees premultiplied output"; else bad "alpha-negative"; fi
+
+#-----------------------------------------------------------------------------
+step "Arena presets"
+#-----------------------------------------------------------------------------
+# presets/arena.json is generated from source/Presets.h, and the XML CMake
+# compiles in is built from it by stoatworks-backend/resolume-presets. Both
+# must be current. The kit lives outside this repo, so a machine without the
+# backend checkout skips that half.
+if python3 tools/arena_presets_table.py --check; then ok "arena.json"; else bad "presets/arena.json is stale"; fi
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [[ -f "$KIT" ]]; then
+	if python3 "$KIT" build . --check | tail -1; then ok "preset XML"; else bad "the preset XML is stale"; fi
+else
+	echo "   skipped the XML: no preset kit at $KIT (set ARENA_PRESETS_KIT)"
+fi
+
+#-----------------------------------------------------------------------------
 step "sweep -- no dead controls"
 #-----------------------------------------------------------------------------
 if python3 tools/sweep.py --build "$BUILD"; then ok "sweep"; else bad "sweep"; fi

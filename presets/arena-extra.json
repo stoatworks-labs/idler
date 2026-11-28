@@ -1,0 +1,14 @@
+{
+  "both": [
+    { "name": "FlowerBox Wireframe", "base": "3D FlowerBox",
+      "params": { "Shading": "Wireframe", "Colour Mode": "Cycle", "Hue Cycle": 0.6, "Line Width": 0.4 } },
+    { "name": "Beziers Neon", "base": "Beziers",
+      "params": { "Colour Mode": "Spread", "Colour": 1.0, "Colour_Green": 0.2, "Colour_Blue": 0.8,
+                  "Hue Spread": 0.5, "Line Width": 0.5, "Length": 0.7 } },
+    { "name": "Objects Wireframe", "base": "3D Flying Objects",
+      "params": { "Shading": "Wireframe", "Colour Mode": "Tint", "Colour": 1.0, "Colour_Green": 0.6, "Colour_Blue": 0.1,
+                  "Line Width": 0.35 } },
+    { "name": "Curves Cycle", "base": "Curves and Colors",
+      "params": { "Colour Mode": "Cycle", "Hue Cycle": 0.7, "Speed": 0.6 } }
+  ]
+}

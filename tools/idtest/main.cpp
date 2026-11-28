@@ -1361,6 +1361,110 @@ int runSpeedTest()
 	return failures == 0 ? 0 : 1;
 }
 
+//---------------------------------------------------------------------------
+// --alpha: the source writes straight alpha, which is how Resolume reads it.
+//
+// Arena reads a source's output as straight alpha and an effect's as
+// premultiplied. Up to 1.0.11 the source wrote premultiplied, so anything
+// partly transparent -- the background with Background Alpha down, every
+// soft edge over another layer -- was dimmed by its own alpha twice. The saver
+// is turned off (Opacity 0) so the frame is the background alone, whose right
+// answer is known exactly. Then an opaque frame must come out byte for byte
+// the same either way, since dividing by an alpha of one changes nothing.
+// `--alpha-negative` leaves the output premultiplied and must fail.
+//---------------------------------------------------------------------------
+bool runAlpha( int width, int height, bool negative )
+{
+	int failures = 0;
+	auto in = []( int v, int lo, int hi ) { return v >= lo && v <= hi; };
+
+	auto backgroundOnly = [ & ]( float r, float g, float b, float a, bool straight ) {
+		IdlerPlugin plugin( false );
+		plugin.SetStraightOutputForTest( straight );
+		plugin.SetTimeOverride( 12.0f );
+		plugin.SetFloatParameter( PT_OPACITY, 0.0f );
+		plugin.SetFloatParameter( PT_BACK_R, r );
+		plugin.SetFloatParameter( PT_BACK_G, g );
+		plugin.SetFloatParameter( PT_BACK_B, b );
+		plugin.SetFloatParameter( PT_BACK_OPACITY, a );
+		std::vector< unsigned char > bytes;
+		if( prepare( plugin, width, height ) )
+		{
+			Surface surface = makeSurface( width, height );
+			render( plugin, surface );
+			bytes = readBytes( surface );
+			releaseSurface( surface );
+			plugin.DeInitGL();
+		}
+		return bytes;
+	};
+
+	// Every pixel, not one: the background covers the frame.
+	auto everyPixel = [ & ]( const std::vector< unsigned char >& px, int r0, int r1, int g0, int g1,
+	                         int b0, int b1, int a0, int a1, std::string& first ) {
+		for( size_t i = 0; i + 3 < px.size(); i += 4 )
+			if( !in( px[ i ], r0, r1 ) || !in( px[ i + 1 ], g0, g1 ) || !in( px[ i + 2 ], b0, b1 ) ||
+			    !in( px[ i + 3 ], a0, a1 ) )
+			{
+				first = std::to_string( px[ i ] ) + "," + std::to_string( px[ i + 1 ] ) + "," +
+				        std::to_string( px[ i + 2 ] ) + "," + std::to_string( px[ i + 3 ] );
+				return false;
+			}
+		first = px.size() >= 4 ? std::to_string( px[ 0 ] ) + "," + std::to_string( px[ 1 ] ) + "," +
+		                           std::to_string( px[ 2 ] ) + "," + std::to_string( px[ 3 ] )
+		                       : "no pixels";
+		return !px.empty();
+	};
+
+	auto report = [ & ]( const char* what, bool ok, const std::string& detail ) {
+		printf( "alpha %-44s %-18s %s\n", what, detail.c_str(), ok ? "ok" : "FAILED" );
+		if( !ok )
+			++failures;
+	};
+
+	std::string got;
+	const auto white = backgroundOnly( 1.0f, 1.0f, 1.0f, 0.5f, !negative );
+	report( "white background at 50%: white, alpha 127-128",
+	        everyPixel( white, 253, 255, 253, 255, 253, 255, 127, 128, got ), got );
+	const auto red = backgroundOnly( 1.0f, 0.0f, 0.0f, 0.25f, !negative );
+	report( "red background at 25%: red, alpha 63-64",
+	        everyPixel( red, 251, 255, 0, 0, 0, 0, 63, 64, got ), got );
+
+	// An opaque frame, a saver drawn on it: straight and premultiplied agree.
+	auto opaque = [ & ]( bool straight ) {
+		IdlerPlugin plugin( false );
+		plugin.SetStraightOutputForTest( straight );
+		plugin.SetTimeOverride( 12.0f );
+		std::vector< unsigned char > bytes;
+		if( prepare( plugin, width, height ) )
+		{
+			Surface surface = makeSurface( width, height );
+			render( plugin, surface );
+			bytes = readBytes( surface );
+			releaseSurface( surface );
+			plugin.DeInitGL();
+		}
+		return bytes;
+	};
+	const auto a = opaque( true ), b = opaque( false );
+	size_t differ = 0;
+	for( size_t i = 0; i < std::min( a.size(), b.size() ); ++i )
+		differ += a[ i ] != b[ i ];
+	report( "opaque default frame unchanged", !a.empty() && a.size() == b.size() && differ == 0,
+	        std::to_string( differ ) + " bytes differ" );
+
+	if( negative )
+	{
+		// Only the two translucent checks can see the bug; the opaque one passes either way.
+		const bool sawIt = failures >= 2;
+		printf( "%s\n", sawIt ? "alpha: premultiplied output fails, as it must"
+		                      : "alpha: FAILED -- premultiplied output passed, so this check cannot see the bug" );
+		return sawIt;
+	}
+	printf( "%s\n", failures == 0 ? "alpha: all ok" : "alpha: FAILURES" );
+	return failures == 0;
+}
+
 void usage()
 {
 	printf(
@@ -1375,6 +1479,8 @@ void usage()
 		"  --walk            the maze walk roams, and keeps finding new maze\n"
 		"  --clock           the host clock's epoch does not stop the picture\n"
 		"  --speed           a Speed change does not move the picture\n"
+		"  --alpha           the source writes straight alpha, as Resolume reads it\n"
+		"  --alpha-negative  ...and premultiplied output fails it, as 1.0.11 had it\n"
 		"  --raster          the software rasteriser agrees with the GL one\n"
 		"  --raster-sheet P  and write a GL-vs-software comparison sheet\n"
 		"  --effect          render the effect variant over a test clip\n"
@@ -1408,6 +1514,7 @@ int main( int argc, char** argv )
 	bool wantClock    = false;
 	bool wantSpeed    = false;
 	bool wantEffect   = false;
+	int wantAlpha     = 0;// 1: --alpha, 2: --alpha-negative
 
 	float time  = 12.0f;
 	// Drive the REAL host clock instead of pinning the time.
@@ -1456,6 +1563,10 @@ int main( int argc, char** argv )
 			wantClock = true;
 		else if( argument == "--speed" )
 			wantSpeed = true;
+		else if( argument == "--alpha" )
+			wantAlpha = 1;
+		else if( argument == "--alpha-negative" )
+			wantAlpha = 2;
 		else if( argument == "--effect" )
 			wantEffect = true;
 		else if( argument == "--time" )
@@ -1499,7 +1610,7 @@ int main( int argc, char** argv )
 	}
 
 	if( outPath.empty() && sheetPath.empty() && sequenceDir.empty() && !wantList && !wantGeometry &&
-	    !wantReplay && !wantCoverage && !wantRaster && !wantWalk && !wantClock && !wantSpeed )
+	    !wantReplay && !wantCoverage && !wantRaster && !wantWalk && !wantClock && !wantSpeed && !wantAlpha )
 	{
 		usage();
 		return 1;
@@ -1552,6 +1663,9 @@ int main( int argc, char** argv )
 
 	if( wantClock && status == 0 )
 		status = runClock( width, height ) ? 0 : 1;
+
+	if( wantAlpha && status == 0 )
+		status = runAlpha( width, height, wantAlpha == 2 ) ? 0 : 1;
 
 	if( !sheetPath.empty() && status == 0 )
 		status = runSheet( sheetPath, 480, 270 ) ? 0 : 1;
